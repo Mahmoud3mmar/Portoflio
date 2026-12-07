@@ -3,6 +3,60 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 
+// ponytail: data-driven only for the newer entries; older hand-written blocks below can migrate here when touched.
+const clientProjects = [
+  {
+    id: 'zoomskinz',
+    icon: 'directions_car',
+    title: 'Zoom Skins - Booking Platform & Staff Dashboard',
+    status: 'Production-Ready',
+    subtitle: 'Bilingual Booking Site + Installable Admin PWA',
+    summary: 'End-to-end booking platform for a handmade steering-wheel cover brand in Cairo: a bilingual (Arabic / English) customer site and an installable staff dashboard that pushes every new sale to the team\'s phones in real time.',
+    features: [
+      ['4-Step Booking Flow', 'Customers pick a place and day, their car and wheel shape, and a design from a 278-design catalogue across 21 car brands, then confirm with a deposit and get a private tracking link.'],
+      ['Database-First Business Logic', 'Pricing, booking creation and payment-to-status transitions live in Postgres functions and triggers, with Row-Level Security enforcing owner vs. moderator permissions.'],
+      ['Installable Staff Dashboard', 'Mobile-first admin PWA with sales overview, bookings timeline, customers and payments, plus Web Push notifications the moment a sale lands.'],
+      ['Catalogue Pipeline', 'Python script extracts designs from the client\'s PDF catalogue and seeds them into Supabase Storage; dashboard edits revalidate the cached public catalogue.'],
+      ['Tested & Shipped', 'Playwright end-to-end tests cover the booking flow, payments and moderator permissions; a scripted 4K walkthrough and promo reel are generated from the live site.'],
+    ],
+    images: ['showroom.jpg', 'booking.jpg', 'dashboard.jpg'],
+    tech: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase', 'PostgreSQL', 'Row-Level Security', 'Tailwind CSS', 'shadcn/ui', 'Web Push / PWA', 'Cloudflare Turnstile', 'Playwright', 'Vercel'],
+  },
+  {
+    id: 'xprotection',
+    liveUrl: 'https://x-protection.vercel.app/',
+    icon: 'smartphone',
+    title: 'Xprotection - Car Screen Protection Website',
+    status: 'Production-Ready',
+    subtitle: 'Product Site with Model Finder & WhatsApp Booking',
+    summary: 'Marketing and booking website for a Cairo brand that installs self-healing protective film on car infotainment and digital-cockpit screens, built so a customer can confirm fit, see the price and book an install in under a minute.',
+    features: [
+      ['Model Finder & Pricing', 'Pick a car brand and model to see which screens are covered and the fitted price (clear or matte, studio or mobile install) across 33 car models.'],
+      ['WhatsApp Booking', 'Booking and request-your-car forms open WhatsApp with a pre-filled message, replacing Instagram DM back-and-forth with zero backend.'],
+      ['B2B Partner Path', 'Dedicated pages for detailing studios and dealers to apply as install or resale partners, alongside warranty, install and terms pages.'],
+      ['Static Build Pipeline', 'Framework-free generator renders 11 pages from shared data, with an assertion-based check script that fails the build on wrong prices, slug collisions or dead links.'],
+    ],
+    images: ['hero.jpg', 'film.jpg', 'compare.jpg'],
+    tech: ['HTML', 'CSS', 'Vanilla JavaScript', 'Node.js', 'Static Site Generation', 'Responsive Design', 'SEO'],
+  },
+  {
+    id: 'suited',
+    liveUrl: 'https://suited-eg.vercel.app/',
+    icon: 'checkroom',
+    title: 'Suited - Bespoke Tailoring Website',
+    status: 'Production-Ready',
+    subtitle: 'Luxury Brand Website for Cairo & Riyadh',
+    summary: 'A quiet-luxury website for a bespoke men\'s tailoring house in Cairo and Riyadh that previously had no site at all, turning Instagram interest into booked private fittings.',
+    features: [
+      ['Brand Research to Build', 'Positioning, tone and imagery derived from an analysis of the brand\'s Instagram presence, reviews and story highlights.'],
+      ['The Bespoke Journey', 'Five-step fitting ritual, collections, Scabal and Italian/English cloth, and both showroom locations presented with editorial typography and scroll-driven reveals.'],
+      ['Appointment Booking', 'Private-fitting request form plus a persistent WhatsApp shortcut that pre-fills the enquiry for the right city.'],
+    ],
+    images: ['hero.jpg', 'journey.jpg', 'collections.jpg'],
+    tech: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'Responsive Design'],
+  },
+]
+
 export default function Experience() {
   const observerRef = useRef<IntersectionObserver | null>(null)
   const [activeCarousel, setActiveCarousel] = useState<{[key: string]: number}>({
@@ -26,12 +80,12 @@ export default function Experience() {
 
   const scrollToImage = (carouselId: string, index: number) => {
     const carousel = document.getElementById(`carousel-${carouselId}`)
-    if (carousel) {
-      const isMobile = window.innerWidth < 640
-      const imageWidth = isMobile ? 280 : 450 // Responsive width
-      const gap = isMobile ? 12 : 16
+    const item = carousel?.children[index] as HTMLElement | undefined
+    const first = carousel?.firstElementChild as HTMLElement | null
+    if (carousel && item && first) {
+      // Measure the real card position so it works at every breakpoint (85vw / 350px / 450px)
       carousel.scrollTo({
-        left: index * (imageWidth + gap),
+        left: item.offsetLeft - first.offsetLeft,
         behavior: 'smooth'
       })
       setActiveCarousel(prev => ({ ...prev, [carouselId]: index }))
@@ -139,6 +193,121 @@ export default function Experience() {
 
             {/* Experience Timeline */}
             <section className="space-y-8 sm:space-y-12 md:space-y-16">
+              {clientProjects.map((p) => (
+                <div key={p.id} className="flex flex-col sm:grid sm:grid-cols-[40px_1fr] gap-4 sm:gap-x-6 group hover:translate-x-2 transition-all duration-500" data-animation-on-scroll="">
+                  <div className="flex flex-col items-center">
+                    <div className="bg-[#007ced] text-white p-2 rounded-full group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-[#007ced]/50 transition-all duration-300">
+                      <span className="material-symbols-outlined text-sm" style={{fontVariationSettings: 'FILL 0, wght 400, GRAD 0, opsz 24', display: 'inline-block', lineHeight: 1}}>{p.icon}</span>
+                    </div>
+                    <div className="w-[1px] bg-[#444444] grow mt-2"></div>
+                  </div>
+                  <div className="pb-4">
+                    <div className="flex flex-wrap justify-between items-start mb-1">
+                      <h3 className="text-base sm:text-lg md:text-xl font-bold text-[#f5f5f5]">{p.title}</h3>
+                      <span className="text-[#007ced] text-xs font-bold uppercase tracking-wider px-2 py-1 bg-[#007ced]/10 rounded">[{p.status}]</span>
+                    </div>
+                    <p className="text-[#007ced] font-semibold mb-4 text-sm uppercase tracking-wider">{p.subtitle}</p>
+                    <div className="text-[#d5d5d5] space-y-4 mb-6 leading-relaxed max-w-3xl">
+                      <p>{p.summary}</p>
+                      <ul className="list-none space-y-2 text-xs sm:text-sm">
+                        {p.features.map(([name, text]) => (
+                          <li key={name} className="flex gap-3">
+                            <span className="text-[#007ced] mt-1.5 h-1.5 w-1.5 rounded-full bg-[#007ced] shrink-0"></span>
+                            <span><strong>{name}:</strong> {text}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {/* Project Images Carousel */}
+                      <div className="mt-4">
+                        <div className="relative group">
+                          <button
+                            onClick={() => prevImage(p.id, p.images.length)}
+                            className="absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-10 bg-[#007ced] hover:bg-[#0066cc] text-white p-1.5 sm:p-2 rounded-full shadow-lg opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300"
+                            aria-label="Previous image"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                            </svg>
+                          </button>
+                          <button
+                            onClick={() => nextImage(p.id, p.images.length)}
+                            className="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-10 bg-[#007ced] hover:bg-[#0066cc] text-white p-1.5 sm:p-2 rounded-full shadow-lg opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300"
+                            aria-label="Next image"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                          </button>
+
+                          <div
+                            id={`carousel-${p.id}`}
+                            className="flex overflow-x-auto gap-3 sm:gap-4 pb-3 snap-x snap-mandatory hide-scrollbar scroll-smooth"
+                            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                          >
+                            {p.images.map((img, i) => {
+                              const src = `/assets/projects/${p.id}/${img}`
+                              return (
+                                <div key={img} className="flex-none w-[85vw] sm:w-[350px] md:w-[450px] snap-start">
+                                  <div
+                                    className="relative overflow-hidden rounded-lg border border-[#444444] shadow-md hover:shadow-xl transition-all duration-300 bg-[#2a2a2a] cursor-pointer group"
+                                    onClick={() => openLightbox(src)}
+                                  >
+                                    <img src={src} alt={`${p.title} screenshot ${i + 1}`} className="w-full h-auto object-contain" loading="lazy" />
+                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center">
+                                      <svg className="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                                      </svg>
+                                    </div>
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+
+                          <div className="flex justify-center gap-1.5 sm:gap-2 mt-3">
+                            {p.images.map((img, i) => (
+                              <button
+                                key={img}
+                                onClick={() => scrollToImage(p.id, i)}
+                                className={`h-1.5 rounded-full transition-all duration-300 ${
+                                  (activeCarousel[p.id] ?? 0) === i
+                                    ? 'w-6 bg-[#007ced]'
+                                    : 'w-1.5 bg-[#444444] hover:bg-[#666666]'
+                                }`}
+                                aria-label={`Go to image ${i + 1}`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        {p.tech.map((t) => (
+                          <span key={t} className="px-2 py-0.5 bg-[#333333] text-[#d5d5d5] rounded text-xs font-medium border border-[#444444]">{t}</span>
+                        ))}
+                      </div>
+
+                      {p.liveUrl && (
+                        <div className="flex flex-wrap gap-3 mt-4">
+                          <a
+                            href={p.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group/link inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#007ced] to-[#0066cc] hover:from-[#0066cc] hover:to-[#005bb5] text-white rounded-lg text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-[#007ced]/40"
+                          >
+                            <span>Visit Live Site</span>
+                            <svg className="w-4 h-4 group-hover/link:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+
               {/* Cairo Runners Project */}
               <div className="flex flex-col sm:grid sm:grid-cols-[40px_1fr] gap-4 sm:gap-x-6 group hover:translate-x-2 transition-all duration-500" data-animation-on-scroll="">
                 <div className="flex flex-col items-center">
